@@ -102,6 +102,7 @@
       "slug": "issue-1",
       "title": "Issue 1",
       "date": "Fall 2024",
+      "cover": "issue-1.jpg",
       "intro": "Presenting Anemone’s debut issue, with the theme of freestyle!",
       "edition": "issue-1.json",
       "artwork": "anemone-meadow.jpg"
