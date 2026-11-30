@@ -378,21 +378,14 @@ def issue_reading_guide(issue, root, graphic):
     guide = issue['reading_guide']
     reader = issue['reader']
     features = []
-    contents = []
-    for piece in guide['pieces']:
+    for piece in guide['featured_pieces']:
         title = escape(piece['title'])
         author = escape(piece['author'])
         url = escape(canva_page_link(reader, piece['canva_page_id']))
-        page = f'Page {piece["page"]}' if 'page' in piece else 'Canva contents'
-        contents.append(f'''<li><a href="{url}">
-          <span><strong>{title}</strong><span class="reading-guide-byline">{author}</span></span>
-          <span class="reading-guide-page small">{page}</span>
-        </a></li>''')
-        if note := piece.get('featured_note'):
-            features.append(f'''<article class="reading-guide-feature">
+        features.append(f'''<article class="reading-guide-feature">
         <h3>{title}</h3>
         <p class="reading-guide-byline">{author}</p>
-        <p>{escape(note)}</p>
+        <p>{escape(piece['featured_note'])}</p>
         <a class="text-link" href="{url}" aria-label="Read {title} on Canva">Read this piece</a>
       </article>''')
 
@@ -407,7 +400,6 @@ def issue_reading_guide(issue, root, graphic):
         'issue_cover': cover(issue, root, detail=True),
         'issue_reader': escape(reader),
         'issue_features': '\n      '.join(features),
-        'issue_toc': '\n        '.join(contents),
         'issue_share_graphic': escape(graphic),
     })
 
