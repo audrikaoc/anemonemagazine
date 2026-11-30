@@ -162,16 +162,19 @@ def pick_spotlight(pick, root):
 </section>'''
 
 
+def canva_page_link(reader, page_id):
+    if not reader.startswith('https://www.canva.com/design/') or not re.fullmatch(r'[A-Za-z0-9_-]+', page_id):
+        raise ValueError('A Canva page link needs an issue reader URL and a valid page ID')
+    return f'{reader.split("#", 1)[0]}#page-{page_id}'
+
+
 def pick_body(pick, issue, root, graphic):
     title = escape(pick['title'])
     reader = escape(pick['reader'])
     reading_link = reader
     reading_label = 'Read the full piece'
     if page_id := pick.get('canva_page_id'):
-        issue_reader = issue.get('reader', '').split('#', 1)[0]
-        if not issue_reader.startswith('https://www.canva.com/design/') or not re.fullmatch(r'[A-Za-z0-9_-]+', page_id):
-            raise ValueError(f'Check the Canva reader URL and page ID for {pick["slug"]}')
-        reading_link = escape(f'{issue_reader}#page-{page_id}')
+        reading_link = escape(canva_page_link(issue.get('reader', ''), page_id))
         reading_label = 'Read in the original issue'
     return f'''<article class="wrap pick-article">
   <header class="page-heading page-heading-art">
@@ -346,18 +349,22 @@ def issue_navigation(series, issues, index):
 def issue_body(issue, default_artwork):
     title = escape(issue['title'])
     if reader := issue.get('reader'):
-        description = '<p class="lede">Read the full edition in the magazine’s Canva reader.</p>'
+        default_intro = 'Read the full edition in the magazine’s Canva reader.'
         action = f'<a class="button" href="{escape(reader)}">Read the issue on Canva</a>'
     else:
-        description = '<p class="lede">A digital reader is currently unavailable for this issue.</p>'
+        default_intro = 'A digital reader is currently unavailable for this issue.'
         action = '<a class="text-link" href="mailto:anemone.magazin@gmail.com">Ask the editors about this issue</a>'
+    description = f'<p class="lede">{escape(issue.get("intro", default_intro))}</p>'
     contents = ''
     if groups := issue.get('contents'):
         sections = []
         for group, pieces in groups.items():
             entries = ''.join(f'<li>{escape(piece)} <span>{escape(author)}</span></li>' for piece, author in pieces)
             sections.append(f'<section><h3>{escape(group)}</h3><ul>{entries}</ul></section>')
-        contents = '\n    <div id="contents" class="prose issue-contents"><h2>In this issue</h2>' + ''.join(sections) + '</div>'
+        note = issue.get('contents_note')
+        note_html = f'<p>{escape(note)}</p>' if note else ''
+        contents = ('\n    <div id="contents" class="prose issue-contents"><h2>In this issue</h2>'
+                    + note_html + ''.join(sections) + '</div>')
     return f'''<article class="wrap issue-detail" data-issue-slug="{escape(issue['slug'])}">
   <div class="issue-detail-copy">
     <a class="back text-link" href="../issues/">All issues</a>
@@ -369,6 +376,105 @@ def issue_body(issue, default_artwork):
   <figure class="issue-cover">{cover(issue, '../', detail=True)}</figure>
   {artwork(issue.get('artwork', default_artwork), '../', 'issue-art', lazy=True)}
 </article>'''
+
+
+def issue_contents_link(piece, author):
+    return (f'<li><a href="#{escape(piece["slug"])}">{escape(piece["title"])}</a>'
+            f' <span>{escape(author)}</span></li>')
+
+
+def issue_story(piece):
+    slug = escape(piece['slug'])
+    paragraphs = '\n      '.join(f'<p>{escape(text)}</p>' for text in piece['paragraphs'])
+    return f'''<article class="prose issue-story" id="{slug}" aria-labelledby="{slug}-title">
+      <p class="eyebrow">{escape(piece['genre'])}</p>
+      <h3 id="{slug}-title">{escape(piece['title'])}</h3>
+      <p class="issue-edition-byline">By {escape(piece['author'])}</p>
+      {paragraphs}
+      <footer class="issue-story-bio">
+        <p><strong>About the author</strong></p>
+        <p>{escape(piece['bio'])}</p>
+      </footer>
+    </article>'''
+
+
+def issue_artwork_piece(piece, author, asset_dir, root):
+    image = f'{asset_dir}/{piece["image"]}'
+    if not (OUTPUT / image).is_file():
+        raise FileNotFoundError(OUTPUT / image)
+    url = escape(root + image)
+    title = escape(piece['title'])
+    return f'''<figure id="{escape(piece['slug'])}">
+        <a href="{url}" aria-label="View {title} at full size">
+          <img src="{url}" width="{piece['width']}" height="{piece['height']}" alt="{escape(piece['alt'])}" loading="lazy" decoding="async">
+        </a>
+        <figcaption><strong>{title}</strong> <span>by {escape(author)}</span></figcaption>
+      </figure>'''
+
+
+def issue_art_collection(collection, asset_dir, root):
+    slug = escape(collection['slug'])
+    figures = '\n      '.join(
+        issue_artwork_piece(piece, collection['author'], asset_dir, root) for piece in collection['pieces']
+    )
+    return f'''<section class="issue-art-collection" id="{slug}" aria-labelledby="{slug}-title">
+      <h3 id="{slug}-title">{escape(collection['author'])}</h3>
+      <p class="prose">{escape(collection['bio'])}</p>
+      <div class="issue-art-grid">
+        {figures}
+      </div>
+    </section>'''
+
+
+def issue_edition_body(issue, root):
+    edition = json.loads((SOURCE / 'issues' / issue['edition']).read_text(encoding='utf-8'))
+    asset_dir = f'assets/issues/{issue["slug"]}'
+    template = (SOURCE / 'issue-edition.html').read_text(encoding='utf-8')
+    return substitute(template, {
+        'root': root,
+        'issue_slug': escape(issue['slug']),
+        'issue_title': escape(issue['title']),
+        'issue_metadata': escape(metadata(issue)),
+        'issue_intro': escape(issue['intro']),
+        'issue_artwork': artwork(issue['artwork'], root, 'issue-edition-art'),
+        'writing_links': ''.join(issue_contents_link(piece, piece['author']) for piece in edition['writing']),
+        'art_links': ''.join(
+            issue_contents_link(piece, collection['author'])
+            for collection in edition['art'] for piece in collection['pieces']
+        ),
+        'writing': '\n    '.join(issue_story(piece) for piece in edition['writing']),
+        'art': '\n    '.join(issue_art_collection(collection, asset_dir, root) for collection in edition['art']),
+    })
+
+
+def issue_reading_guide(issue, root, graphic):
+    guide = issue['reading_guide']
+    reader = issue['reader']
+    features = []
+    for piece in guide['featured_pieces']:
+        title = escape(piece['title'])
+        author = escape(piece['author'])
+        url = escape(canva_page_link(reader, piece['canva_page_id']))
+        features.append(f'''<article class="reading-guide-feature">
+        <h3>{title}</h3>
+        <p class="reading-guide-byline">{author}</p>
+        <p>{escape(piece['featured_note'])}</p>
+        <a class="text-link" href="{url}" aria-label="Read {title} on Canva">Read this piece</a>
+      </article>''')
+
+    template = (SOURCE / 'issue-reading.html').read_text(encoding='utf-8')
+    return substitute(template, {
+        'root': root,
+        'issue_slug': escape(issue['slug']),
+        'issue_title': escape(issue['title']),
+        'issue_metadata': escape(metadata(issue)),
+        'issue_subtitle': escape(guide['subtitle']),
+        'issue_intro': escape(guide['intro']),
+        'issue_cover': cover(issue, root, detail=True),
+        'issue_reader': escape(reader),
+        'issue_features': '\n      '.join(features),
+        'issue_share_graphic': escape(graphic),
+    })
 
 
 def migration_redirect(destination, message):
@@ -523,8 +629,21 @@ def build():
 
     for series, editions in issue_series.items():
         for index, issue in enumerate(editions):
-            body = issue_body(issue, page_artwork['issues']) + issue_navigation(series, editions, index)
-            render(issue['slug'], issue['title'], f'{metadata(issue)} from Anemone Magazine.', body)
+            graphic = None
+            if guide := issue.get('reading_guide'):
+                graphic = f'assets/share/{issue["slug"]}.png'
+                if not (OUTPUT / graphic).is_file():
+                    raise FileNotFoundError(OUTPUT / graphic)
+                body = issue_reading_guide(issue, relative_root(issue['slug']), graphic)
+                description = guide['intro']
+            elif issue.get('edition'):
+                body = issue_edition_body(issue, relative_root(issue['slug']))
+                description = issue['intro']
+            else:
+                body = issue_body(issue, page_artwork['issues'])
+                description = f'{metadata(issue)} from Anemone Magazine.'
+            body += issue_navigation(series, editions, index)
+            render(issue['slug'], issue['title'], description, body, share_image=graphic)
 
     for pick in picks:
         slug = f'editors-picks/{pick["slug"]}'
@@ -541,10 +660,10 @@ def build():
     for slug, (destination, message) in {
         'home': ('', 'Anemone Magazine'),
         'questions': ('faqs/', 'Questions for the editors'),
-        'new-page': ('issue-1/#contents', 'Art from Issue 1'),
-        'new-page-1': ('issue-1/#contents', 'Light Dancer'),
-        'new-page-2': ('issue-1/#contents', 'Decorated Cows'),
-        'new-page-3': ('issue-1/#contents', 'CRACK'),
+        'new-page': ('issue-1/#ishika-c', 'Art from Issue 1'),
+        'new-page-1': ('issue-1/#light-dancer', 'Light Dancer'),
+        'new-page-2': ('issue-1/#decorated-cows', 'Decorated Cows'),
+        'new-page-3': ('issue-1/#crack', 'CRACK'),
         'new-page-4': ('issues/', 'The issue archive'),
         'store': ('issues/', 'The issue archive'),
     }.items():

@@ -1,0 +1,86 @@
+{
+  "writing": [
+    {
+      "slug": "crack",
+      "title": "CRACK",
+      "author": "Sanjay Chilamakuri",
+      "genre": "Flash Fiction",
+      "bio": "Sanjay Chilamakuri, a 7th grader at Nelson Middle School is interested in math, chess, soccer, and basketball.",
+      "paragraphs": [
+        "CRACK! “OW! W-w-what happened? Where am I? Why is it so dark?” I got up from my knees. I had no idea where or what I was doing here. I could not even recall my name. I noticed that I was in a long, dark hallway. It looked like there was no one there to help. I wanted to be at least accompanied by another person, so I started walking down the hallway when I noticed a gray stone pressure plate on the ground. I realized this could be a trap, so I grabbed one of my black Nike shoes and threw it on the pressure plate. A big, steel object dropped on the pressure plate, crushing it hard. Woah. I would have been squashed flat if I had not seen the pressure plate. But sadly, I lost one of my favorite shoes.",
+        "I started to think a little more. Why was I doing this? Risking my favorite shoe? I looked around me. And when I looked back, I saw something I didn’t know existed. It was a monster. It had a purplish-black body and claws. It started moving toward me, so I sprinted forward after sliding past the anvil. I moved until I saw a hole. The beast was about to catch up, and I slipped into the hole. While falling, I stared at the claw-like spikes reaching out of the ground waiting to impale me! I screamed in fear, “NOOOOOO!”"
+      ]
+    },
+    {
+      "slug": "light-dancer",
+      "title": "Light Dancer",
+      "author": "Vivianne",
+      "genre": "Flash Fiction",
+      "bio": "Vivianne is an author from California, where she spends a lot of her time reading books and keeping up with school work. Her favorite way of gaining inspiration for her writing is during her walk to school- which is when she thinks up most of her stories!",
+      "paragraphs": [
+        "In the heart of a dying star, where light twisted into impossible shapes, a lone light dancer named Mirai floated in her ship, the Echoist. She had been sent on a mission to gather data on the star’s final moments, a spectacle that no human had ever witnessed to any extent. That was her job, as a light dancer.",
+        "As the star began to collapse, Mirai watched the swirling gases ignite in a supernova, colors bursting forth like the universe's last breath. But amidst the chaos, a pulse of energy struck her ship, sending her tumbling into the darkness. Alarms blared, but Mirai’s gaze was drawn to a shimmer just outside her viewport.",
+        "Emerging from the shadows was a creature unlike anything she had seen—a being of pure light, its form shifting like mercury. It seemed to communicate without words, waves of emotion washing over Mirai. Curiosity, fear, hope—each feeling a thread binding them across the void.",
+        "In that moment, as the star erupted behind her, Mirai understood. This creature was a guardian of the cosmos, born from the remnants of stars long gone. It extended a tendril toward her, offering connection. She reached out, fingers brushing against the light, and in that instant, she felt the histories of worlds, the whispers of galaxies, and the pulse of life that thrived in the universe.",
+        "As the Echoist’s systems failed, Mirai realized she wouldn’t escape. But she was not afraid. The light wrapped around her, pulling her into its embrace, and she became part of the cosmos—a flicker in the vast tapestry of existence.",
+        "In the aftermath of the supernova, only silence remained, but somewhere in the depths of space, a new star began to form, cradling the essence of a soul who dared to dance with the light."
+      ]
+    }
+  ],
+  "art": [
+    {
+      "slug": "ishika-c",
+      "author": "Ishika C",
+      "bio": "Ishika Chakrobartty is an 6th grader who lives in Frisco Texas. She loves to write, create artwork, and listen to music. She works with all different kinds of mediums, but her favorite is watercolor because of how interesting and unique it is.",
+      "pieces": [
+        {
+          "slug": "still-life",
+          "title": "Still Life",
+          "image": "still-life.png",
+          "width": 1044,
+          "height": 1390,
+          "alt": "A painting of a bottle and brightly colored fruit on a table."
+        },
+        {
+          "slug": "woodland",
+          "title": "Woodland",
+          "image": "woodland.png",
+          "width": 1402,
+          "height": 984,
+          "alt": "A wooded path with long shadows and trees with orange leaves."
+        },
+        {
+          "slug": "vase",
+          "title": "Vase",
+          "image": "vase.png",
+          "width": 1402,
+          "height": 1056,
+          "alt": "A pencil drawing of a round pitcher with a curved handle."
+        },
+        {
+          "slug": "horses",
+          "title": "Horses",
+          "image": "horses.png",
+          "width": 1402,
+          "height": 1170,
+          "alt": "Four horse studies, including a rearing horse and a spotted horse beside trees."
+        }
+      ]
+    },
+    {
+      "slug": "prisha-y",
+      "author": "Prisha Y",
+      "bio": "Prisha Y, in grade 6 enjoys making art in her freetime.",
+      "pieces": [
+        {
+          "slug": "decorated-cows",
+          "title": "Decorated Cows",
+          "image": "decorated-cows.png",
+          "width": 2482,
+          "height": 1034,
+          "alt": "Two white cows facing each other in red, green, and gold decorations."
+        }
+      ]
+    }
+  ]
+}
