@@ -103,41 +103,7 @@
       "title": "Issue 1",
       "date": "Fall 2024",
       "intro": "Presenting Anemone’s debut issue, with the theme of freestyle!",
-      "contents_note": "The original pages for the writing and artwork are currently unavailable.",
-      "contents": {
-        "Writing": [
-          [
-            "CRACK",
-            "Sanjay Chilamakuri"
-          ],
-          [
-            "Light Dancer",
-            "Vivianne"
-          ]
-        ],
-        "Art": [
-          [
-            "Still Life",
-            "Ishika C"
-          ],
-          [
-            "Woodland",
-            "Ishika C"
-          ],
-          [
-            "Vase",
-            "Ishika C"
-          ],
-          [
-            "Horses",
-            "Ishika C"
-          ],
-          [
-            "Decorated Cows",
-            "Prisha Y"
-          ]
-        ]
-      },
+      "edition": "issue-1.json",
       "artwork": "anemone-meadow.jpg"
     },
     {

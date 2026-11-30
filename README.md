@@ -95,7 +95,7 @@ The browser key appears in the generated page. Restrict it to the Maps JavaScrip
 
 ## Migration notes
 
-- Published Canva editions and their covers appear on the individual issue pages. Issue 1 retains its contributor credits and table of contents and still needs a public reader link.
+- Published Canva editions and their covers appear on the individual issue pages. Issue 1 hosts the original writing, artwork, and contributor bios directly. Its text and credits are in `site/issues/issue-1.json`, and its artwork is in `docs/assets/issues/issue-1/`.
 - The Issue 11 submission and staff application forms request Google sign-in. Workshop registration and mentor application use the original Google Forms, and the workshop menu uses the original Google Doc.
 - Issue covers are from the magazine’s public Canva readers. Font licenses are in `docs/assets/fonts/`.
 

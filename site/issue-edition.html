@@ -1,0 +1,26 @@
+<article class="wrap issue-edition" data-issue-slug="{{issue_slug}}">
+  <div class="page-heading content-layout issue-edition-header">
+    <header>
+      <a class="text-link pick-back" href="{{root}}issues/">All issues</a>
+      <p class="eyebrow">{{issue_metadata}}</p>
+      <h1>{{issue_title}}</h1>
+      <p class="lede">{{issue_intro}}</p>
+      {{issue_artwork}}
+    </header>
+    <nav class="aside-panel issue-contents" id="contents" aria-labelledby="issue-contents-title">
+      <h2 id="issue-contents-title">In this issue</h2>
+      <h3>Writing</h3>
+      <ul>{{writing_links}}</ul>
+      <h3>Art</h3>
+      <ul>{{art_links}}</ul>
+    </nav>
+  </div>
+  <section class="section" aria-labelledby="issue-writing">
+    <header class="section-heading"><h2 id="issue-writing">Writing</h2></header>
+    {{writing}}
+  </section>
+  <section class="section" aria-labelledby="issue-art">
+    <header class="section-heading"><h2 id="issue-art">Art</h2></header>
+    {{art}}
+  </section>
+</article>

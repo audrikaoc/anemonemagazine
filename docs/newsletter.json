@@ -60,7 +60,7 @@
       "slug": "issue-1",
       "title": "Issue 1",
       "date": "Fall 2024",
-      "readable": true
+      "readable": false
     },
     {
       "slug": "themed-issue-5",

@@ -281,6 +281,19 @@ p:last-child { margin-bottom: 0; }
 .issue-contents ul { margin: .5rem 0 0; }
 .issue-contents li span { color: var(--muted); }
 .issue-contents li span::before { content: '· '; }
+.issue-edition-header { grid-template-columns: minmax(0, 1fr) minmax(14rem, .62fr); align-items: center; }
+.issue-edition-header .pick-back { display: inline-block; }
+.issue-edition-art { width: min(100%, 30rem); aspect-ratio: 3 / 1; object-fit: cover; margin-top: 1.5rem; }
+.issue-edition [id] { scroll-margin-top: 1.75rem; }
+.issue-story { margin-inline: auto; font-size: 1.075rem; }
+.issue-story + .issue-story, .issue-art-collection + .issue-art-collection { margin-top: 2.75rem; padding-top: 2rem; border-top: 1px solid var(--rule); }
+.issue-edition-byline { margin-top: .5rem; color: var(--muted); }
+.issue-story-bio { padding: 1rem 1.25rem; background: var(--lilac); }
+.issue-story-bio p:first-child { margin-bottom: .3rem; }
+.issue-art-collection h3 { margin-bottom: .6rem; }
+.issue-art-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); align-items: start; gap: 1.5rem; max-width: 67rem; }
+.issue-art-grid figcaption { margin-top: .45rem; }
+.issue-art-grid figcaption span { color: var(--muted); }
 .issue-neighbors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
 .issue-neighbors a { display: flex; flex-direction: column; gap: .3rem; padding: 1rem 1.25rem; background: #eeeee3; text-decoration: none; }
 .issue-neighbors a:hover .issue-neighbor-title { text-decoration: underline; }

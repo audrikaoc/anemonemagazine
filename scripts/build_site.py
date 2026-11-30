@@ -378,6 +378,75 @@ def issue_body(issue, default_artwork):
 </article>'''
 
 
+def issue_contents_link(piece, author):
+    return (f'<li><a href="#{escape(piece["slug"])}">{escape(piece["title"])}</a>'
+            f' <span>{escape(author)}</span></li>')
+
+
+def issue_story(piece):
+    slug = escape(piece['slug'])
+    paragraphs = '\n      '.join(f'<p>{escape(text)}</p>' for text in piece['paragraphs'])
+    return f'''<article class="prose issue-story" id="{slug}" aria-labelledby="{slug}-title">
+      <p class="eyebrow">{escape(piece['genre'])}</p>
+      <h3 id="{slug}-title">{escape(piece['title'])}</h3>
+      <p class="issue-edition-byline">By {escape(piece['author'])}</p>
+      {paragraphs}
+      <footer class="issue-story-bio">
+        <p><strong>About the author</strong></p>
+        <p>{escape(piece['bio'])}</p>
+      </footer>
+    </article>'''
+
+
+def issue_artwork_piece(piece, author, asset_dir, root):
+    image = f'{asset_dir}/{piece["image"]}'
+    if not (OUTPUT / image).is_file():
+        raise FileNotFoundError(OUTPUT / image)
+    url = escape(root + image)
+    title = escape(piece['title'])
+    return f'''<figure id="{escape(piece['slug'])}">
+        <a href="{url}" aria-label="View {title} at full size">
+          <img src="{url}" width="{piece['width']}" height="{piece['height']}" alt="{escape(piece['alt'])}" loading="lazy" decoding="async">
+        </a>
+        <figcaption><strong>{title}</strong> <span>by {escape(author)}</span></figcaption>
+      </figure>'''
+
+
+def issue_art_collection(collection, asset_dir, root):
+    slug = escape(collection['slug'])
+    figures = '\n      '.join(
+        issue_artwork_piece(piece, collection['author'], asset_dir, root) for piece in collection['pieces']
+    )
+    return f'''<section class="issue-art-collection" id="{slug}" aria-labelledby="{slug}-title">
+      <h3 id="{slug}-title">{escape(collection['author'])}</h3>
+      <p class="prose">{escape(collection['bio'])}</p>
+      <div class="issue-art-grid">
+        {figures}
+      </div>
+    </section>'''
+
+
+def issue_edition_body(issue, root):
+    edition = json.loads((SOURCE / 'issues' / issue['edition']).read_text(encoding='utf-8'))
+    asset_dir = f'assets/issues/{issue["slug"]}'
+    template = (SOURCE / 'issue-edition.html').read_text(encoding='utf-8')
+    return substitute(template, {
+        'root': root,
+        'issue_slug': escape(issue['slug']),
+        'issue_title': escape(issue['title']),
+        'issue_metadata': escape(metadata(issue)),
+        'issue_intro': escape(issue['intro']),
+        'issue_artwork': artwork(issue['artwork'], root, 'issue-edition-art'),
+        'writing_links': ''.join(issue_contents_link(piece, piece['author']) for piece in edition['writing']),
+        'art_links': ''.join(
+            issue_contents_link(piece, collection['author'])
+            for collection in edition['art'] for piece in collection['pieces']
+        ),
+        'writing': '\n    '.join(issue_story(piece) for piece in edition['writing']),
+        'art': '\n    '.join(issue_art_collection(collection, asset_dir, root) for collection in edition['art']),
+    })
+
+
 def issue_reading_guide(issue, root, graphic):
     guide = issue['reading_guide']
     reader = issue['reader']
@@ -567,6 +636,9 @@ def build():
                     raise FileNotFoundError(OUTPUT / graphic)
                 body = issue_reading_guide(issue, relative_root(issue['slug']), graphic)
                 description = guide['intro']
+            elif issue.get('edition'):
+                body = issue_edition_body(issue, relative_root(issue['slug']))
+                description = issue['intro']
             else:
                 body = issue_body(issue, page_artwork['issues'])
                 description = f'{metadata(issue)} from Anemone Magazine.'
@@ -588,10 +660,10 @@ def build():
     for slug, (destination, message) in {
         'home': ('', 'Anemone Magazine'),
         'questions': ('faqs/', 'Questions for the editors'),
-        'new-page': ('issue-1/#contents', 'Art from Issue 1'),
-        'new-page-1': ('issue-1/#contents', 'Light Dancer'),
-        'new-page-2': ('issue-1/#contents', 'Decorated Cows'),
-        'new-page-3': ('issue-1/#contents', 'CRACK'),
+        'new-page': ('issue-1/#ishika-c', 'Art from Issue 1'),
+        'new-page-1': ('issue-1/#light-dancer', 'Light Dancer'),
+        'new-page-2': ('issue-1/#decorated-cows', 'Decorated Cows'),
+        'new-page-3': ('issue-1/#crack', 'CRACK'),
         'new-page-4': ('issues/', 'The issue archive'),
         'store': ('issues/', 'The issue archive'),
     }.items():
