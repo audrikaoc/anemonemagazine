@@ -349,18 +349,22 @@ def issue_navigation(series, issues, index):
 def issue_body(issue, default_artwork):
     title = escape(issue['title'])
     if reader := issue.get('reader'):
-        description = '<p class="lede">Read the full edition in the magazine’s Canva reader.</p>'
+        default_intro = 'Read the full edition in the magazine’s Canva reader.'
         action = f'<a class="button" href="{escape(reader)}">Read the issue on Canva</a>'
     else:
-        description = '<p class="lede">A digital reader is currently unavailable for this issue.</p>'
+        default_intro = 'A digital reader is currently unavailable for this issue.'
         action = '<a class="text-link" href="mailto:anemone.magazin@gmail.com">Ask the editors about this issue</a>'
+    description = f'<p class="lede">{escape(issue.get("intro", default_intro))}</p>'
     contents = ''
     if groups := issue.get('contents'):
         sections = []
         for group, pieces in groups.items():
             entries = ''.join(f'<li>{escape(piece)} <span>{escape(author)}</span></li>' for piece, author in pieces)
             sections.append(f'<section><h3>{escape(group)}</h3><ul>{entries}</ul></section>')
-        contents = '\n    <div id="contents" class="prose issue-contents"><h2>In this issue</h2>' + ''.join(sections) + '</div>'
+        note = issue.get('contents_note')
+        note_html = f'<p>{escape(note)}</p>' if note else ''
+        contents = ('\n    <div id="contents" class="prose issue-contents"><h2>In this issue</h2>'
+                    + note_html + ''.join(sections) + '</div>')
     return f'''<article class="wrap issue-detail" data-issue-slug="{escape(issue['slug'])}">
   <div class="issue-detail-copy">
     <a class="back text-link" href="../issues/">All issues</a>
