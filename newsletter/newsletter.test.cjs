@@ -8,12 +8,15 @@ const vm = require('node:vm');
 function fixture() {
   const feed = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/newsletter.json'), 'utf8'));
   const state = {now: 100000, live: false, quota: 100, mail: [], triggers: [], errors: [], records: {}};
+  const emailTitle = 'Provide subscriber email address';
   function form(id, publicUrl, entry) {
-    const item = {getId: () => 123, asTextItem: () => item, createResponse: value => value};
+    const item = {getId: () => 123, getTitle: () => emailTitle, asTextItem: () => item, createResponse: value => value};
     const responses = [];
     const api = {
       getItems: () => [item], getItemById: () => item,
       getId: () => id, getPublishedUrl: () => publicUrl,
+      getDestinationType: () => state.tabs ? 'SPREADSHEET' : null,
+      getDestinationId: () => 'linked-workbook',
       createResponse: () => ({withItemResponse: value => ({
         toPrefilledUrl: () => publicUrl + '?' + entry + '=' + encodeURIComponent(value)
       })}),
@@ -33,8 +36,14 @@ function fixture() {
     Date: class extends Date { static now() { return state.now; } },
     console: {info() {}, warn() {}, error: message => state.errors.push(message)},
     PropertiesService: {getScriptProperties: () => store},
-    FormApp: {ItemType: {TEXT: 'TEXT'}, getActiveForm: () => signup,
+    FormApp: {ItemType: {TEXT: 'TEXT'}, DestinationType: {SPREADSHEET: 'SPREADSHEET'}, getActiveForm: () => signup,
       openById: id => ({signup, optOut})[id]},
+    SpreadsheetApp: {openById: id => {
+      assert.equal(id, 'linked-workbook');
+      return {getSheets: () => state.tabs.map(tab => ({
+        getFormUrl: () => tab.formUrl, getDataRange: () => ({getValues: () => tab.rows})
+      }))};
+    }},
     Utilities: {getUuid: () => 'test-secret', base64EncodeWebSafe: bytes => bytes.toString('base64url'),
       computeHmacSha256Signature: (email, secret) => createHmac('sha256', secret).update(email).digest()},
     LockService: {getScriptLock: () => ({waitLock() {}, tryLock: () => !state.locked, releaseLock() {}})},
@@ -51,7 +60,8 @@ function fixture() {
     }}
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, 'Code.gs'), 'utf8'), context);
-  return {state, feed, signup, optOut, setup: context.setupNewsletter, run: context.runNewsletter};
+  return {state, feed, signup, optOut, emailTitle, setup: context.setupNewsletter, run: context.runNewsletter,
+    audit: context.auditNewsletterSheet};
 }
 
 test('one welcome, published editions only, retries, and unsubscribe', () => {
@@ -154,4 +164,71 @@ test('quota rejections resume, uncertain handoffs stay held, and concurrent chec
   run();
   run();
   assert.deepEqual(state.mail.map(m => m.to), ['reader@example.org', 'third@example.org']);
+});
+
+test('linked response tab adds sheet-only subscribers and audits announcement delivery', () => {
+  const {state, feed, signup, emailTitle, setup, run, audit} = fixture();
+  setup();
+  const originalConfig = state.records.config;
+  state.live = true;
+  signup.respond('reader@example.org', ++state.now);
+  signup.respond('stopped@example.org');
+  run();
+  const {secret} = JSON.parse(originalConfig);
+  const stopped = createHmac('sha256', secret).update('stopped@example.org').digest('base64url');
+  state.records['reader.' + stopped] = JSON.stringify({stopped: true});
+  const rows = [
+    [emailTitle, 'Timestamp'],
+    [' READER@example.org ', new Date(state.now)],
+    ['existing-sheet@example.org', new Date(state.now - 10000)],
+    ['Existing-Sheet@example.org', new Date(state.now)],
+    ['manual@example.org', ''],
+    ['stopped@example.org', new Date(state.now)],
+    ['invalid@example.org,other@example.org', '']
+  ];
+  state.tabs = [
+    {formUrl: 'https://docs.google.com/forms/d/other-form/edit', rows: [[emailTitle], ['unrelated@example.org']]},
+    {formUrl: 'https://docs.google.com/forms/d/signup/edit', rows}
+  ];
+  setup();
+  assert.equal(state.triggers.length, 1);
+  assert.equal(state.records.config, originalConfig);
+  assert.equal(audit().uniqueSheetSubscribers, 4);
+  assert.equal(audit().notSynced, 2);
+  assert.equal(audit().unsubscribed, 1);
+  assert.equal(audit().latestIssue, null);
+  assert.equal(state.mail.length, 2);
+  feed.issues.unshift({slug: 'next-edition', title: 'Next Edition', date: 'Winter 2027', readable: true});
+  state.quota = 1;
+  run();
+  assert.equal(audit().latestIssue, 'Next Edition');
+  assert.equal(audit().sent, 1);
+  assert.equal(audit().awaitingSend, 2);
+  state.now++;
+  rows.push(['late-sheet@example.org', '']);
+  state.quota = 100;
+  run();
+  run();
+  const issues = state.mail.slice(2);
+  assert.deepEqual(issues.map(letter => letter.to).sort(),
+    ['existing-sheet@example.org', 'manual@example.org', 'reader@example.org']);
+  assert.ok(issues.every(letter => letter.subject === 'Next Edition is out · Anemone Magazine'));
+  const records = {...state.records};
+  assert.equal(audit().sent, 3);
+  assert.equal(audit().awaitingSend, 0);
+  assert.equal(audit().joinedAfterIssue, 1);
+  assert.equal(audit().unsubscribed, 1);
+  assert.deepEqual(state.records, records);
+  assert.equal(state.mail.length, 5);
+});
+
+test('an unrecognized response tab stops delivery with a clear error', () => {
+  const {state, feed, setup, run} = fixture();
+  setup();
+  state.live = true;
+  state.tabs = [{formUrl: feed.signup_form, rows: [['Timestamp', 'Wrong Column']]}];
+  assert.throws(run, /same title as the signup email question/);
+  state.tabs.push({formUrl: feed.signup_form, rows: [['Timestamp', 'Wrong Column']]});
+  assert.throws(run, /unique response tab/);
+  assert.equal(state.mail.length, 0);
 });

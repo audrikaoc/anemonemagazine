@@ -31,6 +31,8 @@ function setupNewsletter() {
     if (form.getPublishedUrl().split('?')[0] !== data.signup_form && !prefill.includes(data.email_field + '=')) {
       throw new Error('This is a different form. Open Apps Script from the Anemone newsletter signup form.');
     }
+    const sheetReaders = sheetSignups_(form, emailQuestion);
+    if (sheetReaders) console.info('Linked response sheet: ' + sheetReaders.size + ' unique subscriber addresses.');
     if (!store.getProperty('config')) {
       store.setProperty('config', JSON.stringify({
         signupId: form.getId(), emailItem: emailQuestion.getId(), secret: Utilities.getUuid(),
@@ -46,11 +48,10 @@ function setupNewsletter() {
 }
 
 // Replay the boundary minute after each run. Repeated signups and opt-outs are idempotent.
-function readResponses_(store, formId, itemId, visit) {
-  const key = 'checked.' + formId;
+function readResponses_(store, form, itemId, visit) {
+  const key = 'checked.' + form.getId();
   const previous = Number(store.getProperty(key));
   const started = Date.now();
-  const form = FormApp.openById(formId);
   const item = form.getItemById(itemId);
   if (!item) throw new Error('A newsletter form question has been replaced. Check its configuration.');
   const responses = previous ? form.getResponses(new Date(previous - 60000)) : form.getResponses();
@@ -59,33 +60,88 @@ function readResponses_(store, formId, itemId, visit) {
     if (answer) visit(String(answer.getResponse()).trim(), response.getTimestamp().getTime());
   }
   store.setProperty(key, String(started));
+  return item;
+}
+
+function subscriberEmail_(address) {
+  const email = String(address ?? '').trim().toLowerCase();
+  // MailApp also accepts comma-separated recipients. Each signup must be one mailbox.
+  return /^[^\s@,;<>:"]+@[^\s@,;<>:"]+\.[^\s@,;<>:"]+$/.test(email) ? email : null;
+}
+
+function readerKey_(email, config) {
+  const signature = Utilities.computeHmacSha256Signature(email, config.secret);
+  return 'reader.' + Utilities.base64EncodeWebSafe(signature).replace(/=+$/, '');
+}
+
+function rememberReader_(store, config, email, joined, welcomed, savedReaders) {
+  const key = readerKey_(email, config);
+  const existing = savedReaders ? savedReaders[key] : store.getProperty(key);
+  if (!existing) {
+    store.setProperty(key, JSON.stringify({email, joined, welcomed, lastIssue: 0}));
+  }
+}
+
+function formUrlId_(url) {
+  return (url || '').match(/\/forms\/(?:u\/\d+\/)?d\/(?:e\/)?([^/?#]+)/)?.[1];
+}
+
+function sheetSignups_(form, emailQuestion) {
+  if (form.getDestinationType() !== FormApp.DestinationType.SPREADSHEET) return null;
+  const ids = new Set([form.getId(), formUrlId_(form.getPublishedUrl())].filter(Boolean));
+  const workbook = SpreadsheetApp.openById(form.getDestinationId());
+  const tabs = workbook.getSheets().filter(tab => ids.has(formUrlId_(tab.getFormUrl())));
+  if (tabs.length !== 1) throw new Error('Could not identify the unique response tab for the newsletter form.');
+
+  const [header, ...rows] = tabs[0].getDataRange().getValues();
+  const columns = header.map(value => String(value).trim().toLowerCase());
+  const question = emailQuestion.getTitle().trim().toLowerCase();
+  const emailColumn = columns.indexOf(question);
+  if (emailColumn < 0 || emailColumn !== columns.lastIndexOf(question)) {
+    throw new Error('The newsletter response tab must have one column with the same title as the signup email question.');
+  }
+  const timestampColumn = columns.indexOf('timestamp');
+  const now = Date.now();
+  const readers = new Map();
+  for (const row of rows) {
+    const email = subscriberEmail_(row[emailColumn]);
+    if (!email) continue;
+    const timestamp = row[timestampColumn]?.getTime?.();
+    const joined = Number.isFinite(timestamp) ? Math.min(timestamp, now) : now;
+    readers.set(email, Math.min(readers.get(email) ?? now, joined));
+  }
+  return readers;
 }
 
 function syncReaders_(store, config) {
-  readResponses_(store, config.signupId, config.emailItem, (address, joined) => {
-    const email = address.toLowerCase();
-    // MailApp also accepts comma-separated recipients. Each signup must be one mailbox.
-    if (!/^[^\s@,;<>:"]+@[^\s@,;<>:"]+\.[^\s@,;<>:"]+$/.test(email)) return;
-    const signature = Utilities.computeHmacSha256Signature(email, config.secret);
-    const token = Utilities.base64EncodeWebSafe(signature).replace(/=+$/, '');
-    const key = 'reader.' + token;
-    if (!store.getProperty(key)) {
-      store.setProperty(key, JSON.stringify({email, joined, welcomed: joined < config.started, lastIssue: 0}));
-    }
+  const form = FormApp.openById(config.signupId);
+  const emailQuestion = readResponses_(store, form, config.emailItem, (address, joined) => {
+    const email = subscriberEmail_(address);
+    if (email) rememberReader_(store, config, email, joined, joined < config.started);
   });
+  const sheetReaders = sheetSignups_(form, emailQuestion);
+  if (sheetReaders?.size) {
+    // Form responses are processed first. Sheet-only readers are added for issue announcements.
+    const savedReaders = store.getProperties();
+    for (const [email, joined] of sheetReaders) rememberReader_(store, config, email, joined, true, savedReaders);
+  }
   // Honor links from emails sent before the switch to unsubscribe by reply.
   if (!config.optOutId) return;
-  readResponses_(store, config.optOutId, config.codeItem, token => {
+  readResponses_(store, FormApp.openById(config.optOutId), config.codeItem, token => {
     if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return;
     const key = 'reader.' + token;
     if (store.getProperty(key)) store.setProperty(key, JSON.stringify({stopped: true}));
   });
 }
 
-function publishedIssues_(store, config, feed, records) {
-  const releases = Object.keys(records).filter(key => key.startsWith('issue.'))
+function recordedIssues_(records) {
+  return Object.keys(records).filter(key => key.startsWith('issue.'))
     .map(key => ({...JSON.parse(records[key]), slug: key.slice('issue.'.length)}))
     .sort((a, b) => a.number - b.number);
+}
+
+function publishedIssues_(store, config, feed, records) {
+  const releases = recordedIssues_(records);
   for (const issue of feed.data.issues.slice().reverse()) {
     const key = 'issue.' + issue.slug;
     if (!issue.readable || records[key] || config.archive.includes(issue.slug)) continue;
@@ -95,6 +151,36 @@ function publishedIssues_(store, config, feed, records) {
     releases.push(release);
   }
   return releases;
+}
+
+function auditNewsletterSheet() {
+  const records = PropertiesService.getScriptProperties().getProperties();
+  if (!records.config) throw new Error('Run setupNewsletter first.');
+  const config = JSON.parse(records.config);
+  const form = FormApp.openById(config.signupId);
+  const item = form.getItemById(config.emailItem);
+  if (!item) throw new Error('The signup email question has been replaced. Check the newsletter configuration.');
+  const readers = sheetSignups_(form, item);
+  if (!readers) throw new Error('Link a Google Sheet from the newsletter form’s Responses tab first.');
+  const latest = recordedIssues_(records).pop();
+  const report = {uniqueSheetSubscribers: readers.size, notSynced: 0, unsubscribed: 0,
+    latestIssue: latest?.title ?? null, sent: 0, awaitingSend: 0, onHold: 0, joinedAfterIssue: 0};
+  for (const email of readers.keys()) {
+    const record = records[readerKey_(email, config)];
+    if (!record) {
+      report.notSynced++;
+      continue;
+    }
+    const reader = JSON.parse(record);
+    if (reader.stopped) report.unsubscribed++;
+    else if (!latest) continue;
+    else if (reader.joined > latest.at) report.joinedAfterIssue++;
+    else if (reader.lastIssue >= latest.number) report.sent++;
+    else if (reader.pending) report.onHold++;
+    else report.awaitingSend++;
+  }
+  console.info(JSON.stringify(report));
+  return report;
 }
 
 function nextLetter_(reader, feed, releases) {
