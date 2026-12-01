@@ -18,12 +18,12 @@ DOMAIN = 'https://www.anemonemagazine.com/'
 PLACEHOLDER = re.compile(r'{{(\w+)}}')
 
 PAGES = {
-    '': ('Anemone Magazine | A place for your voice', 'An independent literary magazine publishing fiction, nonfiction, poetry, and art by young creators.'),
+    '': ('Anemone Magazine | Literary Magazine for Young Writers', 'An independent literary magazine publishing fiction, nonfiction, poetry, and art by young creators.'),
     'issues': ('Issue archive', 'Read past general and themed editions of Anemone Magazine.'),
     'editors-picks': ('Editor’s Picks', 'Discover selected fiction, poetry, and essays from the Anemone Magazine archive.'),
     'submissions': ('Submission guidelines', 'Submit fiction, nonfiction, poetry, art, or photography to Anemone Magazine.'),
     'upcoming-issues': ('Submission calendar', 'Find Anemone’s submission deadlines, upcoming themes, and staff applications.'),
-    'writingworkshops': ('Writing workshops', 'Join Anemone’s free writing workshops or apply to volunteer as a mentor.'),
+    'writingworkshops': ('Free Writing Workshops for Young Writers', 'Join Anemone’s free writing workshops or apply to volunteer as a mentor.'),
     'writing-resources': ('Writing resources', 'Find poetry prompts for teens, fiction revision exercises, and a guide to submitting your first short story.'),
     'reach': ('Our reach', 'Explore a country-level map of Anemone Magazine’s contributors and readers.'),
     'masthead': ('Masthead', 'Meet the editors and creative team behind Anemone Magazine.'),
