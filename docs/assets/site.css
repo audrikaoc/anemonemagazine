@@ -68,17 +68,29 @@ p:last-child { margin-bottom: 0; }
 .hero h1 em { color: var(--accent); }
 .hero .lede { max-width: 32ch; }
 .hero-copy [data-deadline] { margin: .9rem 0 0; font-size: .95rem; font-weight: 650; }
+.hero-gallery { min-width: 0; }
 .hero-art { position: relative; overflow: hidden; aspect-ratio: 5 / 4; background: #e6e9dc; }
-.hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: 63% center; }
+.hero-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .65s ease-in-out; }
+.hero-art img:first-child { object-position: 63% center; }
+.hero-art img[aria-hidden="true"] { opacity: 0; }
 .hero-art::after {
   --edge-fade: clamp(.75rem, 2.4vw, 2rem);
   position: absolute;
   inset: 0;
+  z-index: 1;
   background:
     linear-gradient(90deg, var(--paper), transparent var(--edge-fade), transparent calc(100% - var(--edge-fade)), var(--paper)),
     linear-gradient(180deg, var(--paper), transparent var(--edge-fade), transparent calc(100% - var(--edge-fade)), var(--paper));
   content: '';
   pointer-events: none;
+}
+.hero-photo-controls:not([hidden]) { display: flex; justify-content: flex-end; gap: .25rem; }
+.hero-photo-controls button { min-width: 2.75rem; min-height: 2.75rem; padding: .35rem .6rem; border: 0; background: transparent; color: var(--green); font: inherit; font-size: .875rem; cursor: pointer; }
+.hero-photo-controls button:hover { background: var(--lilac); }
+.hero-photo-controls [data-photo-step] { font-size: 1.25rem; }
+.hero-photo-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-art img { transition: none; }
 }
 .section { padding-bottom: clamp(3rem, 6vw, 6rem); }
 .spotlight-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); background: var(--lilac); }
@@ -321,7 +333,7 @@ p:last-child { margin-bottom: 0; }
   .hero { grid-template-columns: 1fr 1fr; gap: 1.35rem; }
   .hero h1 { font-size: clamp(3.9rem, 10vw, 6rem); }
   .hero-art { aspect-ratio: 4 / 5; }
-  .hero-art img { object-position: 80% center; }
+  .hero-art img:first-child { object-position: 80% center; }
   .issue-grid:not(.featured-grid), .masthead-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

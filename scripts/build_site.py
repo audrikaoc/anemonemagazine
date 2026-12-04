@@ -611,6 +611,7 @@ def build():
             'team': team_cards(data['team'], root) if slug == 'masthead' else '',
             'reach_audiences': reach_audiences(root) if slug == 'reach' else '',
             'page_artwork': artwork(page_artwork[slug], root, 'page-art') if slug in page_artwork else '',
+            'hero_gallery_version': asset_version('hero-gallery.js') if not slug else '',
             'mission_artwork': artwork('wood-anemone.jpg', root, 'mission-art', lazy=True) if not slug else '',
             'deadline_preview': deadline_preview(schedule['calls'], root) if not slug else '',
             'newsletter_signup_form': newsletter_signup(data) if not slug else '',
