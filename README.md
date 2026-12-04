@@ -5,6 +5,7 @@ An independent literary magazine publishing fiction, nonfiction, poetry, and art
 ## Edit and preview
 
 - Update issue metadata, cover filenames, workshops, and Google form links in `site/magazine.json`.
+- Set `homepage_messages` in `site/magazine.json` to show a message over the homepage photos on a specific day. Use `MM-DD` for an annual message or `YYYY-MM-DD` for a one-time message. One-time messages take precedence on their date. The homepage follows the reader’s local calendar. In the local preview, click **Preview greeting** below the photos to toggle the first configured message on and off.
 - Keep general and themed issues in newest-to-oldest order within each series in `site/magazine.json`. End each published issue’s date with its four-digit year to include it in the corresponding archive filter. Issue pages use the series order for their newer and older links.
 - To give an issue a reading guide, add a `reading_guide` to its entry in `site/magazine.json`. Set the subtitle, introduction, and `featured_pieces`. Give each featured piece its published title, byline, original Canva page ID, and a short `featured_note`.
 - Update page copy in `site/pages/`. Update calls and dates in `site/submission-calendar.json` and record the edit date in `updated`. Use `YYYY-MM-DD` for published dates and omit dates that are still to be announced. The build generates the calendar download and the homepage deadline from that same file.

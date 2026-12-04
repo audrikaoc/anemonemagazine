@@ -1,4 +1,9 @@
 {
+  "homepage_messages": {
+    "01-01": "Happy New Year, writers!",
+    "03-21": "Happy World Poetry Day!",
+    "04-23": "Happy World Book Day!"
+  },
   "page_artwork": {
     "issues": "anemone-meadow.jpg",
     "editors-picks": "lilac-anemones.jpg",
