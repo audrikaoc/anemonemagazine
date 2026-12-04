@@ -7,6 +7,9 @@
       element => [element.dataset.heroMessage, element]));
     if (!messages.size) return;
 
+    const previewButton = gallery.querySelector('[data-greeting-preview]');
+    const localPreview = ['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname);
+    let previewing = false;
     let midnightTimer;
     function refreshMessage() {
       clearTimeout(midnightTimer);
@@ -15,12 +18,21 @@
       const month = now.getMonth();
       const day = now.getDate();
       const monthDay = String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
-      const message = messages.get(year + '-' + monthDay) ?? messages.get(monthDay);
+      const scheduled = messages.get(year + '-' + monthDay) ?? messages.get(monthDay);
+      const message = previewing ? messages.values().next().value : scheduled;
       for (const element of messages.values()) element.hidden = element !== message;
       const midnight = new Date(year, month, day + 1);
       midnightTimer = setTimeout(refreshMessage, midnight - now);
     }
 
+    if (localPreview) {
+      previewButton.hidden = false;
+      previewButton.addEventListener('click', () => {
+        previewing = !previewing;
+        previewButton.setAttribute('aria-pressed', String(previewing));
+        refreshMessage();
+      });
+    }
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) refreshMessage();
     });
