@@ -4,18 +4,17 @@
 
   const photos = Array.from(gallery.querySelectorAll('.hero-art img'));
   const controls = gallery.querySelector('.hero-photo-controls');
-  const toggle = gallery.querySelector('[data-photo-toggle]');
   const status = gallery.querySelector('.hero-photo-status');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const rotationDelay = 30_000;
   let current = 0;
-  let playing = !reducedMotion.matches;
+  let paused = reducedMotion.matches;
   let hovering = gallery.matches(':hover');
   let changing = false;
   let timer;
 
   function canRotate() {
-    return playing && !hovering && !document.hidden;
+    return !paused && !hovering && !document.hidden;
   }
 
   function schedule() {
@@ -23,10 +22,9 @@
     if (canRotate() && !changing) timer = setTimeout(() => changePhoto(1), rotationDelay);
   }
 
-  function setPlaying(value) {
-    playing = value;
-    toggle.textContent = playing ? 'Pause photos' : 'Play photos';
-    schedule();
+  function pauseRotation() {
+    paused = true;
+    clearTimeout(timer);
   }
 
   async function changePhoto(direction, manual = false) {
@@ -49,10 +47,9 @@
     }
   }
 
-  toggle.addEventListener('click', () => setPlaying(!playing));
   for (const button of gallery.querySelectorAll('[data-photo-step]')) {
     button.addEventListener('click', () => {
-      setPlaying(false);
+      pauseRotation();
       changePhoto(Number(button.dataset.photoStep), true);
     });
   }
@@ -65,13 +62,13 @@
     schedule();
   });
   gallery.addEventListener('focusin', event => {
-    if (event.target.matches(':focus-visible')) setPlaying(false);
+    if (event.target.matches(':focus-visible')) pauseRotation();
   });
   document.addEventListener('visibilitychange', schedule);
   reducedMotion.addEventListener('change', event => {
-    if (event.matches) setPlaying(false);
+    if (event.matches) pauseRotation();
   });
 
-  setPlaying(playing);
+  schedule();
   controls.hidden = false;
 })();
