@@ -97,11 +97,9 @@ p:last-child { margin-bottom: 0; }
   font: clamp(1.65rem, 3.7vw, 3rem)/1.05 var(--serif);
   overflow-wrap: anywhere;
 }
-.hero-photo-controls:not([hidden]) { display: flex; justify-content: flex-end; gap: .25rem; }
-.hero-photo-controls button { min-width: 2.75rem; min-height: 2.75rem; padding: .35rem .6rem; border: 0; background: transparent; color: var(--green); font: inherit; font-size: .875rem; cursor: pointer; }
-.hero-photo-controls button:hover { background: var(--lilac); }
-.hero-photo-controls [data-photo-step] { font-size: 1.25rem; }
-.hero-photo-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hero-greeting-preview:not([hidden]) { display: block; margin-inline-start: auto; }
+.hero-greeting-preview { min-height: 2.75rem; padding: .35rem .6rem; border: 0; background: transparent; color: var(--green); font: inherit; font-size: .875rem; cursor: pointer; }
+.hero-greeting-preview:hover { background: var(--lilac); }
 @media (prefers-reduced-motion: reduce) {
   .hero-art img { transition: none; }
 }
