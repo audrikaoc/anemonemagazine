@@ -84,6 +84,19 @@ p:last-child { margin-bottom: 0; }
   content: '';
   pointer-events: none;
 }
+.hero-message {
+  --message-inset: clamp(1rem, 3.2vw, 2.5rem);
+  position: absolute;
+  inset: var(--message-inset) auto auto var(--message-inset);
+  z-index: 2;
+  max-width: calc(100% - var(--message-inset) - var(--message-inset));
+  margin: 0;
+  padding: .5rem .9rem .6rem;
+  background: var(--paper);
+  color: var(--green);
+  font: clamp(1.65rem, 3.7vw, 3rem)/1.05 var(--serif);
+  overflow-wrap: anywhere;
+}
 .hero-photo-controls:not([hidden]) { display: flex; justify-content: flex-end; gap: .25rem; }
 .hero-photo-controls button { min-width: 2.75rem; min-height: 2.75rem; padding: .35rem .6rem; border: 0; background: transparent; color: var(--green); font: inherit; font-size: .875rem; cursor: pointer; }
 .hero-photo-controls button:hover { background: var(--lilac); }

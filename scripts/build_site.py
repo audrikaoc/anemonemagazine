@@ -3,6 +3,7 @@
 
 import json
 import re
+from datetime import date
 from hashlib import sha256
 from html import escape
 from pathlib import Path
@@ -60,6 +61,21 @@ def artwork(filename, root, css_class, *, lazy=False):
     loading = ' loading="lazy"' if lazy else ''
     return (f'<img class="{css_class}" src="{root}{escape(path)}" alt="" '
             f'width="960" height="640" decoding="async"{loading}>')
+
+
+def homepage_messages(messages):
+    elements = []
+    for day, message in messages.items():
+        if not re.fullmatch(r'(?:[0-9]{4}-)?[0-9]{2}-[0-9]{2}', day):
+            raise ValueError(f'Homepage message date must be MM-DD or YYYY-MM-DD: {day}')
+        try:
+            date.fromisoformat(f'2000-{day}' if len(day) == 5 else day)
+        except ValueError as error:
+            raise ValueError(f'Invalid homepage message date: {day}') from error
+        if not isinstance(message, str) or not message.strip():
+            raise ValueError(f'Enter a homepage message for {day}')
+        elements.append(f'<p class="hero-message" data-hero-message="{day}" hidden>{escape(message.strip())}</p>')
+    return '\n      '.join(elements)
 
 
 def photo_credit_list(photos):
@@ -612,6 +628,7 @@ def build():
             'reach_audiences': reach_audiences(root) if slug == 'reach' else '',
             'page_artwork': artwork(page_artwork[slug], root, 'page-art') if slug in page_artwork else '',
             'hero_gallery_version': asset_version('hero-gallery.js') if not slug else '',
+            'homepage_messages': homepage_messages(data.get('homepage_messages', {})) if not slug else '',
             'mission_artwork': artwork('wood-anemone.jpg', root, 'mission-art', lazy=True) if not slug else '',
             'deadline_preview': deadline_preview(schedule['calls'], root) if not slug else '',
             'newsletter_signup_form': newsletter_signup(data) if not slug else '',

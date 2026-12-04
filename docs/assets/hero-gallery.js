@@ -2,6 +2,31 @@
   const gallery = document.querySelector('[data-hero-gallery]');
   if (!gallery) return;
 
+  function showDatedMessage() {
+    const messages = new Map(Array.from(gallery.querySelectorAll('[data-hero-message]'),
+      element => [element.dataset.heroMessage, element]));
+    if (!messages.size) return;
+
+    let midnightTimer;
+    function refreshMessage() {
+      clearTimeout(midnightTimer);
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const day = now.getDate();
+      const monthDay = String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      const message = messages.get(year + '-' + monthDay) ?? messages.get(monthDay);
+      for (const element of messages.values()) element.hidden = element !== message;
+      const midnight = new Date(year, month, day + 1);
+      midnightTimer = setTimeout(refreshMessage, midnight - now);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refreshMessage();
+    });
+    refreshMessage();
+  }
+
   const photos = Array.from(gallery.querySelectorAll('.hero-art img'));
   const controls = gallery.querySelector('.hero-photo-controls');
   const status = gallery.querySelector('.hero-photo-status');
@@ -71,4 +96,5 @@
 
   schedule();
   controls.hidden = false;
+  showDatedMessage();
 })();
