@@ -31,10 +31,15 @@ def calendar_calls(calls, instagram):
         form = call.get('form')
         if opens and closes and date.fromisoformat(opens) > date.fromisoformat(closes):
             raise ValueError(f'{call["id"]} closes before it opens')
-        dates = []
-        for field, label in [('opens', 'Opens'), ('closes', 'Deadline'), ('release', 'Tentative release')]:
-            if value := call.get(field):
-                dates.append(f'<div><dt>{label}</dt><dd>{time_label(value)}</dd></div>')
+        if opens and closes and not closed:
+            dates = [f'<div><dt>Submission period</dt><dd>{time_label(opens)} – {time_label(closes)}</dd></div>']
+        else:
+            dates = [
+                f'<div><dt>{label}</dt><dd>{time_label(value)}</dd></div>'
+                for label, value in [('Opens', opens), ('Deadline', closes)] if value
+            ]
+        if release := call.get('release'):
+            dates.append(f'<div><dt>Tentative release</dt><dd>{time_label(release)}</dd></div>')
         schedule = f'\n      <dl class="call-dates">{"".join(dates)}</dl>' if dates else ''
         status = '<p class="call-status" data-call-status hidden></p>' if opens or closes else ''
         if closed:

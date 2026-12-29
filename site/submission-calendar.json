@@ -6,6 +6,9 @@
       "title": "Issue 12",
       "label": "General issue",
       "description": "Review the submission guidelines before sending work for Issue 12.",
+      "opens": "2026-12-31",
+      "closes": "2027-02-28",
+      "release": "2027-03-15",
       "form": "https://docs.google.com/forms/d/e/1FAIpQLScro_P4fP-bysGlHr03SWhr0IQGxNDYCjH8j9pG-SRCYuF86w/viewform",
       "form_note": "Google sign-in required."
     },
