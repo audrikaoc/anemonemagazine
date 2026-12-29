@@ -12,7 +12,8 @@ def time_label(iso_date):
 
 
 def deadline_preview(calls, root):
-    dated = sorted((call for call in calls if call.get('closes')), key=lambda call: call['closes'])
+    dated = sorted((call for call in calls if call.get('closes') and not call.get('closed')),
+                   key=lambda call: call['closes'])
     return ''.join(
         f'\n    <p data-deadline="{escape(call["closes"])}" hidden>'
         f'<a href="{root}upcoming-issues/#{escape(call["id"])}">{escape(call["title"])}</a> closes '
@@ -26,6 +27,8 @@ def calendar_calls(calls, instagram):
     for call in calls:
         opens = call.get('opens', '')
         closes = call.get('closes', '')
+        closed = call.get('closed', False)
+        form = call.get('form')
         if opens and closes and date.fromisoformat(opens) > date.fromisoformat(closes):
             raise ValueError(f'{call["id"]} closes before it opens')
         dates = []
@@ -33,7 +36,11 @@ def calendar_calls(calls, instagram):
             if value := call.get(field):
                 dates.append(f'<div><dt>{label}</dt><dd>{time_label(value)}</dd></div>')
         schedule = f'\n      <dl class="call-dates">{"".join(dates)}</dl>' if dates else ''
-        if form := call.get('form'):
+        status = '<p class="call-status" data-call-status hidden></p>' if opens or closes else ''
+        if closed:
+            action = ''
+            status = '<p class="call-status" data-status="closed">Closed</p>'
+        elif form:
             action = (
                 f'<a class="button" href="{escape(form)}" target="_blank" rel="noopener" '
                 f'data-submission-form="{escape(call["id"])}">'
@@ -43,18 +50,17 @@ def calendar_calls(calls, instagram):
                 action += f'<p class="small">{escape(note)}</p>'
         else:
             action = f'<p>Follow <a href="{escape(instagram)}">Anemone on Instagram</a> for the submission announcement.</p>'
-        status = '<p class="call-status" data-call-status hidden></p>'
-        if not opens and not closes:
-            status = '<p class="call-status">Dates to be announced</p>'
+            if not status:
+                status = '<p class="call-status">Dates to be announced</p>'
+        status = f'\n      {status}' if status else ''
+        action = f'\n      {action}' if action else ''
         sections.append(f'''<section class="listing submission-call" data-submission-call data-opens="{escape(opens)}" data-closes="{escape(closes)}" aria-labelledby="{escape(call['id'])}">
     <div>
       <p class="eyebrow">{escape(call['label'])}</p>
-      <h2 id="{escape(call['id'])}">{escape(call['title'])}</h2>
-      {status}
+      <h2 id="{escape(call['id'])}">{escape(call['title'])}</h2>{status}
     </div>
     <div>
-      <p>{escape(call['description'])}</p>{schedule}
-      {action}
+      <p>{escape(call['description'])}</p>{schedule}{action}
     </div>
   </section>''')
     return '\n  '.join(sections) or '<p>There are no announced calls right now.</p>'
@@ -84,7 +90,7 @@ def write_calendar(schedule, output, site_url):
     stamp = date.fromisoformat(schedule['updated']).strftime('%Y%m%d') + 'T000000Z'
     events = []
     for call in schedule['calls']:
-        if not call.get('closes'):
+        if not call.get('closes') or call.get('closed'):
             continue
         deadline = date.fromisoformat(call['closes'])
         next_day = deadline + timedelta(days=1)

@@ -1,6 +1,14 @@
 {
-  "updated": "2026-11-22",
+  "updated": "2026-12-29",
   "calls": [
+    {
+      "id": "issue-12",
+      "title": "Issue 12",
+      "label": "General issue",
+      "description": "Review the submission guidelines before sending work for Issue 12.",
+      "form": "https://docs.google.com/forms/d/e/1FAIpQLScro_P4fP-bysGlHr03SWhr0IQGxNDYCjH8j9pG-SRCYuF86w/viewform",
+      "form_note": "Google sign-in required."
+    },
     {
       "id": "issue-11",
       "title": "Issue 11",
@@ -9,8 +17,7 @@
       "opens": "2026-10-12",
       "closes": "2026-12-12",
       "release": "2026-12-20",
-      "form": "https://docs.google.com/forms/d/e/1FAIpQLScBDZBP62yjk35koupI469VNQMugYMQ_k16adhq9938Uoc5Bg/viewform",
-      "form_note": "Google sign-in required."
+      "closed": true
     },
     {
       "id": "themed-6",
