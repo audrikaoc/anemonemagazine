@@ -8,7 +8,7 @@ An independent literary magazine publishing fiction, nonfiction, poetry, and art
 - Set `homepage_messages` in `site/magazine.json` to show a message over the homepage photos on a specific day. Use `MM-DD` for an annual message or `YYYY-MM-DD` for a one-time message. One-time messages take precedence on their date. The homepage follows the reader’s local calendar. In the local preview, click **Preview greeting** below the photos to toggle the first configured message on and off.
 - Keep general and themed issues in newest-to-oldest order within each series in `site/magazine.json`. End each published issue’s date with its four-digit year to include it in the corresponding archive filter. Issue pages use the series order for their newer and older links.
 - To give an issue a reading guide, add a `reading_guide` to its entry in `site/magazine.json`. Set the subtitle, introduction, and `featured_pieces`. Give each featured piece its published title, byline, original Canva page ID, and a short `featured_note`.
-- Update page copy in `site/pages/`. Update calls and dates in `site/submission-calendar.json` and record the edit date in `updated`. Use `YYYY-MM-DD` for published dates and omit dates that are still to be announced. The build generates the calendar download and the homepage deadline from that same file.
+- Update page copy in `site/pages/`. Update calls and dates in `site/submission-calendar.json` and record the edit date in `updated`. Use `YYYY-MM-DD` for published dates and omit dates that are still to be announced. Set `closed` to `true` when a call ends. The build generates the calendar download and the homepage deadline from that same file.
 - Edit the downloadable Word manuscript template in `docs/assets/downloads/anemone-manuscript-template.docx` when the submission formatting guidelines change.
 - Update `site/editors-picks.json` to change the selections. Use the contributor’s published byline, issue slug, reader page number, and public reading link. Set `spotlight_pick` in `site/magazine.json` to the slug of the pick you want to feature below the homepage hero. Up to three other picks appear below the mission statement.
 - Regenerate the downloadable Editor’s Picks graphics after changing a title, byline, or selection. Run `python3 scripts/make_share_graphics.py --browser '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`, then rebuild the site. The resulting PNGs in `docs/assets/share/` also power the link previews.
@@ -101,7 +101,7 @@ The browser key appears in the generated page. Restrict it to the Maps JavaScrip
 ## Migration notes
 
 - Published Canva editions and their covers appear on the individual issue pages. Issue 1 hosts the original writing, artwork, and contributor bios directly. Its text and credits are in `site/issues/issue-1.json`, and its artwork is in `docs/assets/issues/issue-1/`.
-- The Issue 11 submission and staff application forms request Google sign-in. Workshop registration and mentor application use the original Google Forms, and the workshop menu uses the original Google Doc.
+- The Issue 12 submission and staff application forms request Google sign-in. Workshop registration and mentor application use the original Google Forms, and the workshop menu uses the original Google Doc.
 - Issue covers are from the magazine’s public Canva readers. Font licenses are in `docs/assets/fonts/`.
 
 ## Anemone photography
