@@ -1,26 +1,40 @@
-<article class="wrap issue-edition" data-issue-slug="{{issue_slug}}">
-  <div class="page-heading content-layout issue-edition-header">
-    <header>
+<article class="wrap section issue-edition" data-issue-slug="{{issue_slug}}">
+  <header class="embedded-issue-heading">
+    <div>
       <a class="text-link pick-back" href="{{root}}issues/">All issues</a>
       <p class="eyebrow">{{issue_metadata}}</p>
       <h1>{{issue_title}}</h1>
-      <p class="lede">{{issue_intro}}</p>
-      {{issue_artwork}}
-    </header>
-    <nav class="aside-panel issue-contents" id="contents" aria-labelledby="issue-contents-title">
-      <h2 id="issue-contents-title">In this issue</h2>
-      <h3>Writing</h3>
-      <ul>{{writing_links}}</ul>
-      <h3>Art</h3>
-      <ul>{{art_links}}</ul>
+    </div>
+    {{issue_artwork}}
+  </header>
+  <div class="edition-reader" id="reader" role="region" aria-label="Read {{issue_title}}">
+    <div class="edition-pages" tabindex="0">
+      <div class="edition-start" id="contents">
+        {{issue_cover}}
+        <nav class="issue-contents" aria-labelledby="issue-contents-title">
+          <h2 id="issue-contents-title">In this issue</h2>
+          <p>{{issue_intro}}</p>
+          <h3>Writing</h3>
+          <ul>{{writing_links}}</ul>
+          <h3>Art</h3>
+          <ul>{{art_links}}</ul>
+        </nav>
+      </div>
+      <section class="section" aria-labelledby="issue-writing">
+        <header class="section-heading"><h2 id="issue-writing">Writing</h2></header>
+        {{writing}}
+      </section>
+      <section class="section" aria-labelledby="issue-art">
+        <header class="section-heading"><h2 id="issue-art">Art</h2></header>
+        {{art}}
+      </section>
+    </div>
+    <nav class="edition-controls" aria-label="Issue pages" hidden>
+      <a class="text-link" data-previous>← Previous</a>
+      <a class="text-link" href="#contents">Contents</a>
+      <span class="small" role="status"></span>
+      <a class="text-link" data-next>Next →</a>
     </nav>
   </div>
-  <section class="section" aria-labelledby="issue-writing">
-    <header class="section-heading"><h2 id="issue-writing">Writing</h2></header>
-    {{writing}}
-  </section>
-  <section class="section" aria-labelledby="issue-art">
-    <header class="section-heading"><h2 id="issue-art">Art</h2></header>
-    {{art}}
-  </section>
 </article>
+<script src="{{root}}assets/issue-edition.js?v={{edition_version}}" defer></script>
