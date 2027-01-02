@@ -7,6 +7,7 @@ An independent literary magazine publishing fiction, nonfiction, poetry, and art
 - Update issue metadata, cover filenames, workshops, and Google form links in `site/magazine.json`.
 - Set `homepage_messages` in `site/magazine.json` to show a message over the homepage photos on a specific day. Use `MM-DD` for an annual message or `YYYY-MM-DD` for a one-time message. One-time messages take precedence on their date. The homepage follows the reader’s local calendar. In the local preview, click **Preview greeting** below the photos to toggle the first configured message on and off.
 - Keep general and themed issues in newest-to-oldest order within each series in `site/magazine.json`. End each published issue’s date with its four-digit year to include it in the corresponding archive filter. Issue pages use the series order for their newer and older links.
+- Set `reader` to an HTTPS embed URL (Canva `/view?embed` or FlipHTML5’s public reader) to display the issue directly on Anemone. Test page turns and fullscreen in a private browser window.
 - To give an issue a reading guide, add a `reading_guide` to its entry in `site/magazine.json`. Set the subtitle, introduction, and `featured_pieces`. Give each featured piece its published title, byline, original Canva page ID, and a short `featured_note`.
 - Update page copy in `site/pages/`. Update calls and dates in `site/submission-calendar.json` and record the edit date in `updated`. Use `YYYY-MM-DD` for published dates and omit dates that are still to be announced. Set `closed` to `true` when a call ends. The build generates the calendar download and the homepage deadline from that same file.
 - Edit the downloadable Word manuscript template in `docs/assets/downloads/anemone-manuscript-template.docx` when the submission formatting guidelines change.
@@ -57,7 +58,7 @@ In **Realtime**, use **Event count by Event name** to check the events. To break
 
 If the email does not arrive, open **Apps Script → Executions** and select the **runNewsletter** entry after the signup. A failed run shows its error there. A completed run may have skipped the address, for example if it was already on the list before setup. In the receiving Gmail account, search `in:anywhere subject:"Welcome to Anemone Magazine"` to include Spam and Trash.
 
-The welcome email opens the featured Editor’s Pick on Anemone. The pick page can link to its exact page in the original Canva issue. To add that button, set `canva_page_id` in `site/editors-picks.json` to the part after `#page-` in the Canva page link. Test the resulting link in a private browser window. [Canva’s page sharing guide](https://www.canva.com/en_au/help/share-via-link-or-email/#share-a-specific-page-via-links)
+The welcome email opens the featured Editor’s Pick on Anemone. The pick page can link to its exact page in the embedded Canva reader on Anemone. To add that button, set `canva_page_id` in `site/editors-picks.json` to the part after `#page-` in the Canva page link. Test the resulting link in a private browser window. [Canva’s page sharing guide](https://www.canva.com/en_au/help/share-via-link-or-email/#share-a-specific-page-via-links)
 
 Readers who signed up before activation receive future issues. Each newsletter goes to one reader and invites them to reply to unsubscribe. Links in earlier emails still work through the original unsubscribe form. Repeat signups do not generate another welcome or undo an unsubscribe.
 
@@ -100,7 +101,7 @@ The browser key appears in the generated page. Restrict it to the Maps JavaScrip
 
 ## Migration notes
 
-- Published Canva editions and their covers appear on the individual issue pages. Issue 1 hosts the original writing, artwork, and contributor bios directly. Its text and credits are in `site/issues/issue-1.json`, and its artwork is in `docs/assets/issues/issue-1/`.
+- Canva and FlipHTML5 editions are embedded on their issue pages. Issue 1 uses an on-site reader for the original writing, artwork, and contributor bios. With JavaScript disabled it displays the full edition continuously. Its text and credits are in `site/issues/issue-1.json`, and its artwork is in `docs/assets/issues/issue-1/`.
 - The Issue 12 submission and staff application forms request Google sign-in. Workshop registration and mentor application use the original Google Forms, and the workshop menu uses the original Google Doc.
 - Issue covers are from the magazine’s public Canva readers. Font licenses are in `docs/assets/fonts/`.
 

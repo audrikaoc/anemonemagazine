@@ -178,10 +178,11 @@ def pick_spotlight(pick, root):
 </section>'''
 
 
-def canva_page_link(reader, page_id):
+def canva_page_link(issue, page_id, root):
+    reader = issue.get('reader', '')
     if not reader.startswith('https://www.canva.com/design/') or not re.fullmatch(r'[A-Za-z0-9_-]+', page_id):
         raise ValueError('A Canva page link needs an issue reader URL and a valid page ID')
-    return f'{reader.split("#", 1)[0]}#page-{page_id}'
+    return f'{root}{issue["slug"]}/?page={page_id}#reader'
 
 
 def pick_body(pick, issue, root, graphic):
@@ -190,7 +191,7 @@ def pick_body(pick, issue, root, graphic):
     reading_link = reader
     reading_label = 'Read the full piece'
     if page_id := pick.get('canva_page_id'):
-        reading_link = escape(canva_page_link(issue.get('reader', ''), page_id))
+        reading_link = escape(canva_page_link(issue, page_id, root))
         reading_label = 'Read in the original issue'
     return f'''<article class="wrap pick-article">
   <header class="page-heading page-heading-art">
@@ -364,12 +365,8 @@ def issue_navigation(series, issues, index):
 
 def issue_body(issue, default_artwork):
     title = escape(issue['title'])
-    if reader := issue.get('reader'):
-        default_intro = 'Read the full edition in the magazine’s Canva reader.'
-        action = f'<a class="button" href="{escape(reader)}">Read the issue on Canva</a>'
-    else:
-        default_intro = 'A digital reader is currently unavailable for this issue.'
-        action = '<a class="text-link" href="mailto:anemone.magazin@gmail.com">Ask the editors about this issue</a>'
+    default_intro = 'A digital reader is currently unavailable for this issue.'
+    action = '<a class="text-link" href="mailto:anemone.magazin@gmail.com">Ask the editors about this issue</a>'
     description = f'<p class="lede">{escape(issue.get("intro", default_intro))}</p>'
     contents = ''
     if groups := issue.get('contents'):
@@ -394,21 +391,33 @@ def issue_body(issue, default_artwork):
 </article>'''
 
 
-def embedded_issue_body(issue, root):
-    reader = issue.get('reader', '')
+def issue_reader(issue, root):
+    reader = issue['reader']
     if not reader.startswith('https://'):
         raise ValueError(f'{issue["slug"]} needs an HTTPS URL for its embedded reader')
     title = escape(issue['title'])
+    frame = f'''<iframe id="reader" class="embedded-issue-reader" src="{escape(reader)}" title="Read {title} of Anemone Magazine"
+    sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>'''
+    if reader.startswith('https://www.canva.com/design/'):
+        frame += f'\n  <script src="{root}assets/canva-reader.js?v={asset_version("canva-reader.js")}"></script>'
+    return frame
+
+
+def embedded_issue_body(issue, root):
     credit = issue.get('cover_credit')
     credit_html = f'\n  <p class="small embedded-issue-credit">{escape(credit)}</p>' if credit else ''
+    image = ''
+    if filename := issue.get('artwork'):
+        image = '\n    ' + artwork(filename, root, 'reader-art')
     return f'''<article class="wrap section embedded-issue" data-issue-slug="{escape(issue['slug'])}">
   <header class="embedded-issue-heading">
-    <a class="text-link pick-back" href="{root}issues/">All issues</a>
-    <p class="eyebrow">{escape(metadata(issue))}</p>
-    <h1>{title}</h1>
+    <div>
+      <a class="text-link pick-back" href="{root}issues/">All issues</a>
+      <p class="eyebrow">{escape(metadata(issue))}</p>
+      <h1>{escape(issue['title'])}</h1>
+    </div>{image}
   </header>
-  <iframe class="embedded-issue-reader" src="{escape(reader)}" title="Read {title} of Anemone Magazine"
-    sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>{credit_html}
+  {issue_reader(issue, root)}{credit_html}
 </article>'''
 
 
@@ -470,7 +479,9 @@ def issue_edition_body(issue, root):
         'issue_title': escape(issue['title']),
         'issue_metadata': escape(metadata(issue)),
         'issue_intro': escape(issue['intro']),
-        'issue_artwork': artwork(issue['artwork'], root, 'issue-edition-art'),
+        'issue_artwork': artwork(issue['artwork'], root, 'reader-art'),
+        'issue_cover': cover(issue, root, detail=True),
+        'edition_version': asset_version('issue-edition.js'),
         'writing_links': ''.join(issue_contents_link(piece, piece['author']) for piece in edition['writing']),
         'art_links': ''.join(
             issue_contents_link(piece, collection['author'])
@@ -483,17 +494,16 @@ def issue_edition_body(issue, root):
 
 def issue_reading_guide(issue, root, graphic):
     guide = issue['reading_guide']
-    reader = issue['reader']
     features = []
     for piece in guide['featured_pieces']:
         title = escape(piece['title'])
         author = escape(piece['author'])
-        url = escape(canva_page_link(reader, piece['canva_page_id']))
+        url = escape(canva_page_link(issue, piece['canva_page_id'], root))
         features.append(f'''<article class="reading-guide-feature">
         <h3>{title}</h3>
         <p class="reading-guide-byline">{author}</p>
         <p>{escape(piece['featured_note'])}</p>
-        <a class="text-link" href="{url}" aria-label="Read {title} on Canva">Read this piece</a>
+        <a class="text-link" href="{url}" aria-label="Read {title} in this issue">Read this piece</a>
       </article>''')
 
     template = (SOURCE / 'issue-reading.html').read_text(encoding='utf-8')
@@ -504,8 +514,7 @@ def issue_reading_guide(issue, root, graphic):
         'issue_metadata': escape(metadata(issue)),
         'issue_subtitle': escape(guide['subtitle']),
         'issue_intro': escape(guide['intro']),
-        'issue_cover': cover(issue, root, detail=True),
-        'issue_reader': escape(reader),
+        'issue_reader': issue_reader(issue, root),
         'issue_features': '\n      '.join(features),
         'issue_share_graphic': escape(graphic),
     })
@@ -675,7 +684,7 @@ def build():
             elif issue.get('edition'):
                 body = issue_edition_body(issue, relative_root(issue['slug']))
                 description = issue['intro']
-            elif issue.get('embed_reader'):
+            elif issue.get('reader'):
                 body = embedded_issue_body(issue, relative_root(issue['slug']))
                 description = f'Read {issue["title"]}, the {issue["date"]} edition of Anemone Magazine.'
             else:
