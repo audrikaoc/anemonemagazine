@@ -18,7 +18,9 @@
       "BE",
       "BG",
       "BN",
+      "BO",
       "BR",
+      "BS",
       "BY",
       "CA",
       "CH",
@@ -59,6 +61,7 @@
       "KE",
       "KH",
       "KR",
+      "KW",
       "KZ",
       "LB",
       "LK",
@@ -68,6 +71,7 @@
       "ME",
       "MN",
       "MT",
+      "MU",
       "MX",
       "MY",
       "MZ",
@@ -84,13 +88,17 @@
       "PH",
       "PK",
       "PL",
+      "PR",
       "PS",
       "PT",
+      "PY",
       "QA",
       "RO",
       "RS",
       "RU",
+      "RW",
       "SA",
+      "SC",
       "SE",
       "SG",
       "SI",
@@ -107,6 +115,6 @@
       "ZA",
       "ZM"
     ],
-    "note": "Anemone Magazine has readers in 99 countries and territories."
+    "note": "Anemone Magazine has readers in 107 countries and territories."
   }
 }
