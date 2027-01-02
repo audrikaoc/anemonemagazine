@@ -394,6 +394,24 @@ def issue_body(issue, default_artwork):
 </article>'''
 
 
+def embedded_issue_body(issue, root):
+    reader = issue.get('reader', '')
+    if not reader.startswith('https://'):
+        raise ValueError(f'{issue["slug"]} needs an HTTPS URL for its embedded reader')
+    title = escape(issue['title'])
+    credit = issue.get('cover_credit')
+    credit_html = f'\n  <p class="small embedded-issue-credit">{escape(credit)}</p>' if credit else ''
+    return f'''<article class="wrap section embedded-issue" data-issue-slug="{escape(issue['slug'])}">
+  <header class="embedded-issue-heading">
+    <a class="text-link pick-back" href="{root}issues/">All issues</a>
+    <p class="eyebrow">{escape(metadata(issue))}</p>
+    <h1>{title}</h1>
+  </header>
+  <iframe class="embedded-issue-reader" src="{escape(reader)}" title="Read {title} of Anemone Magazine"
+    sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>{credit_html}
+</article>'''
+
+
 def issue_contents_link(piece, author):
     return (f'<li><a href="#{escape(piece["slug"])}">{escape(piece["title"])}</a>'
             f' <span>{escape(author)}</span></li>')
@@ -657,6 +675,9 @@ def build():
             elif issue.get('edition'):
                 body = issue_edition_body(issue, relative_root(issue['slug']))
                 description = issue['intro']
+            elif issue.get('embed_reader'):
+                body = embedded_issue_body(issue, relative_root(issue['slug']))
+                description = f'Read {issue["title"]}, the {issue["date"]} edition of Anemone Magazine.'
             else:
                 body = issue_body(issue, page_artwork['issues'])
                 description = f'{metadata(issue)} from Anemone Magazine.'
