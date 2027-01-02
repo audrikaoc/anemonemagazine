@@ -84,7 +84,8 @@ If an execution reports an uncertain delivery, the script holds that reader’s 
 
 - Update `site/reach.json` with public, aggregate country codes such as `AU`, `GB`, and `US`, then rebuild the site. The map highlights each listed country once.
 - Contributor countries come from published bios in Issues 2, 4, 5, 6, and 10. Issue 10 added Argentina, Brunei, Canada, Hungary, the Philippines, and Singapore. Count places of origin and current locations, including a current school location when the bio explicitly names it.
-- The Readers map combines the original 99 locations from the `Visits by Location` worksheet in `data/Location_Visits.xlsx` with eight additional countries and territories from `Book1.xlsx`. The public site displays the country list from `site/reach.json`.
+- Keep the local reader list in `data/readers_country.xlsx` with one column headed `Country`. Use one country or territory per row, matching the names on the map. Omit placeholders such as “Unknown” and “Others”.
+- When adding reader locations, update the codes and total in `site/reach.json` as well. The public site builds from that file.
 - For future updates, use **Analytics → Traffic → Geography** in Squarespace. Record the report date range in the reader note when it’s available. These locations are estimates based on site visits.
 - Both map versions use [Natural Earth 1:50m map units, version 5.1.2](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_50m_admin_0_map_units.geojson) for country highlights. To update the bundled SVG and GeoJSON, download the map units and run `python3 scripts/make_world_map.py path/to/map-units.geojson`, then rebuild the site.
 
