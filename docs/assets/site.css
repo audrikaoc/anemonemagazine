@@ -280,6 +280,11 @@ p:last-child { margin-bottom: 0; }
 .issue-art { grid-area: art; width: min(100%, 31rem); aspect-ratio: 5 / 2; object-fit: cover; background: #e6e9dc; }
 .issue-detail-copy .back { display: inline-block; margin-bottom: 1.3rem; }
 .issue-detail .prose { margin-top: 2.25rem; }
+.embedded-issue-heading { padding-block: clamp(1.75rem, 4vw, 3.5rem) 1.5rem; }
+.embedded-issue-heading .pick-back { display: inline-block; }
+.embedded-issue-heading h1 { font-size: clamp(3.5rem, 7vw, 6.5rem); }
+.embedded-issue-reader { display: block; width: 100%; height: clamp(30rem, 75vh, 52rem); border: 1px solid var(--rule); background: #eeeee3; }
+.embedded-issue-credit { margin-top: .75rem; color: var(--muted); }
 .reading-guide-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .78fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; padding-block: clamp(2.25rem, 5.5vw, 5.5rem); }
 .reading-guide-intro > .text-link { display: inline-block; }
 .reading-guide-intro h1 { font-size: clamp(4.5rem, 10vw, 9rem); }

@@ -34,11 +34,20 @@
   "mentor_registration": "https://docs.google.com/forms/d/e/1FAIpQLSfI7FGPccTaIl9JyNAUAIyDeJd5qhOL_HAoDXE5T1rlHEUdLg/viewform",
   "spotlight_pick": "watercolor",
   "featured": [
+    "issue-10",
     "issue-9",
-    "issue-8",
     "themed-issue-4"
   ],
   "issues": [
+    {
+      "slug": "issue-10",
+      "title": "Issue 10",
+      "date": "December 2026",
+      "reader": "https://online.fliphtml5.com/anemonemagazine/anemone-issue-10/",
+      "embed_reader": true,
+      "cover": "issue-10.jpg",
+      "cover_credit": "Cover photograph “Wheel of Light” by Brielle Barlow."
+    },
     {
       "slug": "issue-9",
       "title": "Issue 9",

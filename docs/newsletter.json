@@ -9,6 +9,12 @@
   },
   "issues": [
     {
+      "slug": "issue-10",
+      "title": "Issue 10",
+      "date": "December 2026",
+      "readable": true
+    },
+    {
       "slug": "issue-9",
       "title": "Issue 9",
       "date": "2026",
