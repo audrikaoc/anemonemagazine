@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2027-01-01",
   "calls": [
     {
       "id": "issue-12",
@@ -19,7 +19,7 @@
       "description": "Send fiction, nonfiction, poetry, art, or photography on a subject of your choice.",
       "opens": "2026-10-12",
       "closes": "2026-12-12",
-      "release": "2026-12-31",
+      "release": "2027-01-31",
       "closed": true
     },
     {
